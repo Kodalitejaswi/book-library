@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Curated Book Library</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --success: #27ae60;
+            --bg: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+        }
+
+        header { text-align: center; margin-bottom: 20px; }
+
+        /* Dashboard and Stats */
+        .admin-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 900px;
+            margin: 0 auto 30px auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .library-stats {
+            font-weight: bold;
+            color: var(--primary);
+            background: #fff;
+            padding: 10px 25px;
+            border-radius: 50px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-right: 15px;
+        }
+
+        input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        button {
+            background-color: var(--success);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Search Section */
+        .search-section { text-align: center; margin-bottom: 30px; }
+        #searchInput {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 25px;
+            padding: 12px 20px;
+            border: 1px solid #ccc;
+        }
+
+        /* Book Grid */
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .book-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: transform 0.2s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-card:hover { transform: translateY(-5px); }
+
+        .book-cover {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            background-color: #eee;
+        }
+
+        .book-info { padding: 15px; flex-grow: 1; }
+        .book-info h3 { margin: 0; font-size: 1rem; color: var(--primary); }
+        .book-info p { margin: 5px 0 0 0; color: #777; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>📖 Digital Book Library</h1>
+    </header>
+
+    <div class="admin-panel">
+        <div class="library-stats">Books: <span id="bookCount">0</span></div>
+        <input type="text" id="newTitle" placeholder="Book Title">
+        <input type="text" id="newAuthor" placeholder="Author">
+        <button id="addBtn">Add Book</button>
+    </div>
+
+    <div class="search-section">
+        <input type="text" id="searchInput" placeholder="🔍 Search library...">
+    </div>
+
+    <div id="bookGrid" class="book-grid"></div>
+
+    <script>
+        // Your specific curated collection with verified image links
+        let myLibrary = [
+            { title: "The Alchemist", author: "Paulo Coelho", image: "https://images-na.ssl-images-amazon.com/images/I/71aFt4+OTOL.jpg" },
+            { title: "A Thousand Splendid Suns", author: "Khaled Hosseini", image: "https://images-na.ssl-images-amazon.com/images/I/81+Ahz+6bOL.jpg" },
+            { title: "Atomic Habits", author: "James Clear", image: "https://images-na.ssl-images-amazon.com/images/I/91bYsX41DVL.jpg" },
+            { title: "As Long as the Lemon Trees Grow", author: "Zoulfa Katouh", image: "https://images-na.ssl-images-amazon.com/images/I/91h9pL8S-iL.jpg" },
+            { title: "The Power of Now", author: "Eckhart Tolle", image: "https://images-na.ssl-images-amazon.com/images/I/81IuGZ2-+XL.jpg" },
+            { title: "A Little Life", author: "Hanya Yanagihara", image: "https://images-na.ssl-images-amazon.com/images/I/71KOfD7lA6L.jpg" }
+        ];
+
+        const bookGrid = document.getElementById('bookGrid');
+        const bookCountDisplay = document.getElementById('bookCount');
+        const searchInput = document.getElementById('searchInput');
+
+        function renderLibrary(data = myLibrary) {
+            bookGrid.innerHTML = ""; 
+            bookCountDisplay.innerText = data.length;
+
+            data.forEach(book => {
+                const card = document.createElement('div');
+                card.className = 'book-card';
+                const img = document.createElement('img');
+                img.src = book.image;
+                img.alt = book.title;
+                img.className = 'book-cover';
+                img.onerror = function() {
+                    this.src = 'https://covers.openlibrary.org/b/title/' + encodeURIComponent(book.title) + '-L.jpg';
+                    this.onerror = function() {
+                        this.style.display = 'none';
+                    };
+                };
+                const info = document.createElement('div');
+                info.className = 'book-info';
+                info.innerHTML = `<h3>${book.title}</h3><p>By ${book.author}</p>`;
+                card.appendChild(img);
+                card.appendChild(info);
+                bookGrid.appendChild(card);
+            });
+        }
+
+        // Search functionality
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = myLibrary.filter(book => 
+                book.title.toLowerCase().includes(term) || 
+                book.author.toLowerCase().includes(term)
+            );
+            renderLibrary(filtered);
+        });
+
+        // Add Book functionality
+        document.getElementById('addBtn').addEventListener('click', () => {
+            const title = document.getElementById('newTitle').value;
+            const author = document.getElementById('newAuthor').value;
+
+            if (title && author) {
+                // Generates a cover link based on title for newly added books
+                const image = `https://covers.openlibrary.org/b/title/${encodeURIComponent(title)}-L.jpg`;
+                myLibrary.push({ title, author, image });
+                renderLibrary();
+                document.getElementById('newTitle').value = "";
+                document.getElementById('newAuthor').value = "";
+            } else {
+                alert("Please enter both a title and author!");
+            }
+        });
+
+        // Initial load
+        renderLibrary();
+    </script>
+</body>
+</html>
